@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Hacking Simulation</title>
+<style>
+  body, html {
+    margin: 0; padding: 0; height: 100%;
+    background: black;
+    color: #00ff00;
+    font-family: monospace;
+    overflow: hidden;
+  }
+  #container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+  }
+  #left {
+    flex: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 3em;
+    font-weight: bold;
+    color: #00ff00;
+    position: relative;
+    z-index: 2;
+  }
+  #right {
+    flex: 1;
+    padding: 20px;
+    border-left: 2px solid #00ff00;
+    overflow-y: auto;
+    font-size: 1.2em;
+    white-space: pre-line;
+    z-index: 2;
+    position: relative;
+  }
+  #danger {
+    color: red;
+    font-weight: bold;
+    font-size: 1.5em;
+    animation: blink 1s infinite;
+    margin-bottom: 10px;
+  }
+  @keyframes blink {
+    0%, 50%, 100% {opacity: 1;}
+    25%, 75% {opacity: 0;}
+  }
+  canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <div id="container">
+    <div id="left">
+      ACCESS GRANTED
+    </div>
+    <div id="right">
+      <div id="danger">DANGER: SYSTEM BREACH DETECTED</div>
+      <div id="log"></div>
+    </div>
+  </div>
+
+<script>
+  const logDiv = document.getElementById('log');
+
+  const hackingLines = [
+    "Connecting to target device...",
+    "Bypassing firewall...",
+    "Injecting payload...",
+    "Extracting data...",
+    "Access granted to system files...",
+    "Downloading sensitive information...",
+    "Deploying backdoor...",
+    "Encrypting connection...",
+    "Simulation complete."
+  ];
+
+  let currentLine = 0;
+  function showLine() {
+    if (currentLine < hackingLines.length) {
+      logDiv.textContent += hackingLines[currentLine] + "\n";
+      currentLine++;
+      logDiv.scrollTop = logDiv.scrollHeight;
+    }
+  }
+  const interval = setInterval(showLine, 2500);
+
+  // Canvas particles effect
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  let width, height;
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * width;
+      this.y = Math.random() * height;
+      this.speed = 1 + Math.random() * 2;
+      this.size = 1 + Math.random() * 2;
+      this.color = 'rgba(0,255,0,' + (0.3 + Math.random() * 0.7) + ')';
+    }
+    update() {
+      this.y += this.speed;
+      if (this.y > height) this.y = 0;
+    }
+    draw() {
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const particles = [];
+  for (let i=0; i<100; i++) {
+    particles.push(new Particle());
+  }
+
+  function animate() {
+    ctx.clearRect(0,0,width,height);
+    particles.forEach(p => {
+      p.update();
+      p.draw();
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  // Disable keyboard shortcuts for close (Ctrl+W, Ctrl+R, F5)
+  window.addEventListener('keydown', e => {
+    if ((e.ctrlKey && (e.key === 'w' || e.key === 'r')) || e.key === 'F5') {
+      e.preventDefault();
+      alert('Shortcut disabled during simulation.');
+    }
+  });
+
+  // Disable right click
+  window.addEventListener('contextmenu', e => e.preventDefault());
+
+  // Warn before unload
+  window.onbeforeunload = function() {
+    return "You cannot leave this page during the simulation.";
+  };
+
+  setTimeout(() => {
+    clearInterval(interval);
+    window.onbeforeunload = null;
+    alert("Simulation complete! You can close the tab now.");
+    window.close();
+  }, 60000);
+</script>
+</body>
+</html>
